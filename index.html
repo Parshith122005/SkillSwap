@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSwap | High Fidelity MVP</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-shell">
+        
+        <!-- 1. Onboarding Screen -->
+        <div id="screen-onboarding" class="screen active">
+            <div style="height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+                <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #7C3AED, #06B6D4); border-radius: 28px; display: flex; align-items: center; justify-content: center; margin-bottom: 28px; box-shadow: 0 20px 40px rgba(124, 58, 237, 0.3);">
+                    <i class="fas fa-bolt" style="color: white; font-size: 3rem;"></i>
+                </div>
+                <h1 id="auth-title" style="font-size: 2.2rem; line-height: 1.1; margin-bottom: 8px;">Welcome back</h1>
+                <p id="auth-subtitle" class="subtitle-muted" style="font-size: 0.95rem; margin-bottom: 32px;">Log in to continue to SkillSwap</p>
+
+                <div style="width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 0 24px; box-sizing: border-box;">
+
+                    <!-- Error message -->
+                    <div id="auth-error" style="display: none; background: #FEF2F2; color: #DC2626; border: 1px solid #FCA5A5; padding: 10px 14px; border-radius: var(--radius-md); font-size: 0.85rem; font-weight: 600; text-align: left;"></div>
+
+                    <!-- Signup-only field: Full Name -->
+                    <div id="signup-name-field" style="display: none;">
+                        <input id="auth-name" type="text" placeholder="Full Name" style="width: 100%; padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem; background: var(--surface); color: var(--text); outline: none; box-sizing: border-box;">
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 10px; text-align: left;">
+                        <input id="auth-username" type="text" placeholder="Username" style="padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem; background: var(--surface); color: var(--text); outline: none;">
+                        <input id="auth-password" type="password" placeholder="Password" style="padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem; background: var(--surface); color: var(--text); outline: none;">
+                        <!-- Signup-only: confirm password -->
+                        <div id="signup-confirm-field" style="display: none;">
+                            <input id="auth-confirm-password" type="password" placeholder="Confirm Password" style="width: 100%; padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem; background: var(--surface); color: var(--text); outline: none; box-sizing: border-box;">
+                        </div>
+                    </div>
+
+                    <button id="auth-submit-btn" class="btn-primary" onclick="stateManager.handleAuthSubmit()" style="margin-top: 4px;">
+                        Log in
+                    </button>
+
+                    <div style="text-align: center; margin-top: 4px;">
+                        <span id="auth-toggle-label" style="font-size: 0.85rem; color: var(--text-muted);">Not an existing user? </span>
+                        <span id="auth-toggle-btn" style="font-size: 0.85rem; color: var(--primary); font-weight: 600; cursor: pointer;" onclick="stateManager.toggleAuthMode()">Sign up</span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Home Dashboard -->
+        <div id="screen-home" class="screen">
+            <div class="header-row">
+                <div>
+                    <h2 class="title-large" style="display:flex; align-items:center; gap:8px;">
+                        Hey, Priya 👋 
+                        <span class="chip" style="font-size:0.7rem; background:#F0FDFA; color:#0D9488; border:none; padding:4px 8px;" id="user-credits-badge">10 Credits</span>
+                    </h2>
+                    <p class="subtitle-muted">BITS Pilani · <span id="user-credits-display">10</span> credits left</p>
+                </div>
+                <div style="width: 48px; height: 48px; background: #EEE; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary);">P</div>
+            </div>
+
+            <div class="card" style="margin-top: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="font-size: 0.9rem; font-weight: 600;">🔥 7-day streak</div>
+                    <div class="xp-badge">420 XP</div>
+                </div>
+                <div class="streak-bar">
+                    <div class="streak-progress"></div>
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 12px;">80 XP to next badge</p>
+            </div>
+
+            <div class="session-alert-card">
+                <p style="font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; opacity: 0.8; margin-bottom: 12px;">SESSION IN 20 MIN</p>
+                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                    <div style="width: 50px; height: 50px; background: rgba(255,255,255,0.2); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-weight: 700;">A</div>
+                    <div>
+                        <p style="font-weight: 700;">CSS Flexbox help</p>
+                        <p style="font-size: 0.8rem; opacity: 0.8;">with Arjun · 15 min</p>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: flex-end;">
+                    <button class="join-pill" onclick="stateManager.show('chat')">Join</button>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 1.1rem;">Trending skills</h3>
+                <span style="color: var(--primary); font-size: 0.85rem; font-weight: 600; cursor: pointer;">See all</span>
+            </div>
+
+            <div id="trending-skill-list">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <!-- 3. Explore & Search -->
+        <div id="screen-explore" class="screen">
+            <h2 class="title-large">Explore Skills</h2>
+            <div style="position: relative; margin: 20px 0;">
+                <i class="fas fa-search" style="position: absolute; left: 16px; top: 16px; color: var(--text-muted);"></i>
+                <input type="text" id="skill-search" placeholder="Search CSS, Figma, cricket..." style="width: 100%; padding: 14px 14px 14px 45px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); outline: none;">
+            </div>
+
+            <div class="chips-container">
+                <div class="chip active" onclick="stateManager.filterByCategory('All', this)">All</div>
+                <div class="chip" onclick="stateManager.filterByCategory('Tech', this)">Tech</div>
+                <div class="chip" onclick="stateManager.filterByCategory('Design', this)">Design</div>
+                <div class="chip" onclick="stateManager.filterByCategory('Sports', this)">Sports</div>
+                <div class="chip" onclick="stateManager.filterByCategory('Music', this)">Music</div>
+                <div class="chip" onclick="stateManager.filterByCategory('Craft', this)">Craft</div>
+            </div>
+
+            <div id="explore-skill-list" style="margin-top: 10px;">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <!-- 4. Skill Detail -->
+        <div id="screen-detail" class="screen">
+            <div style="position: absolute; left: 24px; top: 24px; z-index: 10;" onclick="stateManager.goBack()">
+                <i class="fas fa-arrow-left" style="font-size: 1.2rem; color: white; cursor: pointer;"></i>
+            </div>
+            <div style="margin: -24px -24px 0 -24px; height: 200px; background: var(--primary); border-bottom-left-radius: 40px; border-bottom-right-radius: 40px; display: flex; align-items: center; justify-content: center;">
+                <div style="width: 100px; height: 100px; background: white; border-radius: var(--radius-full); padding: 4px;">
+                    <div style="width: 100%; height: 100%; background: #DDD; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; color: var(--primary);">R</div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 15px;">
+                <h2 id="detail-user-name">Riya Sharma</h2>
+                <p class="subtitle-muted">NSIT Delhi · 3rd year <span class="badge-verified"><i class="fas fa-check-circle" style="color: var(--success)"></i> Verified</span></p>
+            </div>
+
+            <div style="background: var(--surface); border-radius: var(--radius-lg); padding: 20px; display: flex; justify-content: space-around; margin: 24px 0;">
+                <div style="text-align: center;">
+                    <p style="font-weight: 700;">4.9</p>
+                    <p style="font-size: 0.75rem; color: var(--text-muted)">Rating</p>
+                </div>
+                <div style="text-align: center;">
+                    <p style="font-weight: 700;">14</p>
+                    <p style="font-size: 0.75rem; color: var(--text-muted)">Sessions</p>
+                </div>
+                <div style="text-align: center;">
+                    <p style="font-weight: 700;">98%</p>
+                    <p style="font-size: 0.75rem; color: var(--text-muted)">On-time</p>
+                </div>
+            </div>
+
+            <h3 id="detail-skill-title" style="margin-bottom: 12px;">Figma Prototyping</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 24px;">
+                I'll teach you interactive prototyping in Figma — transitions, overlays, and linking screens. Great for UI beginners ready to build their first clickable demo.
+            </p>
+
+            <h4 style="font-size: 0.95rem; margin-bottom: 12px;">You'll learn</h4>
+            <ul style="list-style: none; font-size: 0.9rem; color: var(--text-muted);">
+                <li style="margin-bottom: 8px;"><i class="fas fa-circle" style="font-size: 0.4rem; color: var(--primary); vertical-align: middle; margin-right: 8px;"></i> Frame linking & transitions</li>
+                <li style="margin-bottom: 8px;"><i class="fas fa-circle" style="font-size: 0.4rem; color: var(--primary); vertical-align: middle; margin-right: 8px;"></i> Overlay modals</li>
+                <li style="margin-bottom: 8px;"><i class="fas fa-circle" style="font-size: 0.4rem; color: var(--primary); vertical-align: middle; margin-right: 8px;"></i> Share & present prototype</li>
+            </ul>
+
+            <button class="btn-primary" style="margin-top: 40px;" onclick="stateManager.openBookingForm()">Book a session</button>
+        </div>
+
+        <!-- 5. Booking Screen -->
+        <div id="screen-booking" class="screen">
+            <div class="header-row">
+                <i class="fas fa-arrow-left" style="cursor: pointer;" onclick="stateManager.goBack()"></i>
+                <h3 style="flex-grow: 1; text-align: center;">Book session</h3>
+                <i class="fas fa-ellipsis-h" style="opacity: 0;"></i>
+            </div>
+
+            <div class="card" style="display: flex; align-items: center; gap: 15px; margin-top: 10px;">
+                <div id="booking-skill-initial" style="width: 44px; height: 44px; background: var(--primary-bg); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary);">R</div>
+                <div>
+                    <p id="booking-skill-title" style="font-weight: 700; font-size: 1rem;">Figma Prototyping</p>
+                    <p id="booking-skill-user" style="font-size: 0.8rem; color: var(--text-muted);">with Riya Sharma</p>
+                </div>
+                <div class="chip" style="margin-left: auto; background: var(--surface); border: none; font-size: 0.75rem;">15 min</div>
+            </div>
+
+            <p style="font-weight: 700; margin: 24px 0 12px 0;">Pick a date</p>
+            <div id="booking-date-container" class="chips-container">
+                <div class="chip" onclick="stateManager.selectDate(this, 'Mon 7')">Mon 7</div>
+                <div class="chip active" onclick="stateManager.selectDate(this, 'Tue 8')">Tue 8</div>
+                <div class="chip" onclick="stateManager.selectDate(this, 'Wed 9')">Wed 9</div>
+                <div class="chip" onclick="stateManager.selectDate(this, 'Thu 10')">Thu 10</div>
+                <div class="chip" onclick="stateManager.selectDate(this, 'Fri 11')">Fri 11</div>
+            </div>
+
+            <p style="font-weight: 700; margin: 24px 0 12px 0;">Available times</p>
+            <div id="booking-time-container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                <div class="chip" style="text-align: center;" onclick="stateManager.selectTime(this, '10:00 AM')">10:00 AM</div>
+                <div class="chip active" style="text-align: center;" onclick="stateManager.selectTime(this, '11:30 AM')">11:30 AM</div>
+                <div class="chip" style="text-align: center;" onclick="stateManager.selectTime(this, '2:00 PM')">2:00 PM</div>
+                <div class="chip" style="text-align: center;" onclick="stateManager.selectTime(this, '3:30 PM')">3:30 PM</div>
+                <div class="chip" style="text-align: center; opacity: 0.4;" onclick="stateManager.selectTime(this, '5:00 PM')">5:00 PM</div>
+                <div class="chip" style="text-align: center;" onclick="stateManager.selectTime(this, '6:30 PM')">6:30 PM</div>
+            </div>
+
+            <p style="font-weight: 700; margin: 24px 0 12px 0;">What do you want help with?</p>
+            <textarea placeholder="I'm stuck on prototype transitions..." style="width: 100%; height: 80px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); outline: none; margin-bottom: 24px;"></textarea>
+
+            <div style="background: #FFFBEB; border: 1px solid #FEF3C7; padding: 12px; border-radius: 12px; display: flex; align-items: center; gap: 10px; margin-bottom: 24px;">
+                <span style="font-size: 1.2rem;">🤝</span>
+                <p style="font-size: 0.75rem; color: #92400E; font-weight: 600;">Offer a skill swap in return? Riya needs <b>Python basics</b></p>
+            </div>
+
+            <button class="btn-primary" onclick="stateManager.confirmBooking()">Confirm booking</button>
+        </div>
+
+        <!-- 5.5 Bookings List Screen -->
+        <div id="screen-bookings" class="screen">
+            <h2 class="title-large">Your Bookings</h2>
+            <div class="chips-container" style="margin-top:20px; margin-bottom: 24px;">
+                <div id="tab-chip-requests" class="chip active" onclick="stateManager.switchBookingTab('requests')">Requests</div>
+                <div id="tab-chip-upcoming" class="chip" onclick="stateManager.switchBookingTab('upcoming')">Upcoming</div>
+                <div id="tab-chip-completed" class="chip" onclick="stateManager.switchBookingTab('completed')">Completed</div>
+            </div>
+            
+            <div id="tab-content-requests" style="display: block;">
+                <!-- Injected via JS -->
+            </div>
+            <div id="tab-content-upcoming" style="display: none;">
+                <!-- Injected via JS -->
+            </div>
+            <div id="tab-content-completed" style="display: none;">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <!-- 6. Session Chat -->
+        <div id="screen-chat" class="screen">
+            <div class="chat-timer-bar">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <i class="fas fa-arrow-left" style="font-size: 1.2rem; cursor: pointer; margin-right: 4px;" onclick="stateManager.goBack()"></i>
+                    <div style="width: 40px; height: 40px; background: #EEE; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem;">R</div>
+                    <div>
+                        <p style="font-size: 0.9rem; font-weight: 700;">Riya Sharma</p>
+                        <p style="font-size: 0.7rem; color: var(--success); display: flex; align-items: center; gap: 4px;"><i class="fas fa-circle" style="font-size: 0.4rem;"></i> Session live</p>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div class="timer-pill" id="session-timer"><i class="fas fa-clock"></i> 15:00</div>
+                    <button class="btn-primary" style="padding: 6px 12px; font-size: 0.75rem; width: auto; border-radius: var(--radius-md);" onclick="stateManager.show('rating')">End</button>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin: 10px 0 30px 0;">
+                <div class="chip" style="background: var(--primary-bg); color: var(--primary); border: none; font-size: 0.75rem;">Figma Prototyping · 15 min session</div>
+            </div>
+
+            <div id="chat-messages">
+                <div class="chat-bubble received">Hey! Ready to learn Figma transitions? Share your screen when ready 👋</div>
+                <div class="chat-bubble sent">Yes! My screen is shared now. I have 3 frames set up.</div>
+                <div class="chat-bubble received">Perfect! Click the frame, go to Prototype tab on the right panel...</div>
+                <div class="chat-bubble sent">Got it! I see the blue connector now.</div>
+                <div class="chat-bubble received">Drag it to the next frame. Pick "Smart animate" — that's the magic 🪄</div>
+                <div class="chat-bubble sent">Whoa that looks amazing!! Thank you!!</div>
+            </div>
+
+            <div style="position: absolute; bottom: 100px; width: calc(100% - 48px); display: flex; align-items: center; gap: 12px;">
+                <input type="text" id="chat-input" placeholder="Message..." style="flex-grow: 1; padding: 14px 20px; border: 1px solid var(--border); border-radius: var(--radius-full); background: var(--surface); outline: none;" onkeypress="if(event.key==='Enter') stateManager.sendMessage()">
+                <div style="width: 48px; height: 48px; background: var(--primary); border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; color: white; cursor: pointer;" onclick="stateManager.sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. Profile Screen -->
+        <div id="screen-profile" class="screen">
+            <div style="margin: -24px -24px 0 -24px; background: var(--primary); padding: 40px 24px 40px 24px; position: relative;">
+                <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;">
+                    <div style="width: 80px; height: 80px; background: white; border-radius: var(--radius-full); padding: 3px; z-index: 2;">
+                        <div style="width: 100%; height: 100%; background: #DDD; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 700; color: var(--primary);">P</div>
+                    </div>
+                    <div style="color: white; z-index: 2;">
+                        <h2 style="font-size: 1.5rem; margin-bottom: 4px;">Priya Mehta</h2>
+                        <p style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 8px;">BITS Pilani · CSE 2nd year</p>
+                        <p style="font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 12px;"><i class="fas fa-check-circle"></i> College verified</p>
+                    </div>
+                </div>
+                <i class="fas fa-ellipsis-h" style="position: absolute; right: 24px; top: 40px; color: white; font-size: 1.2rem; z-index: 2;"></i>
+            </div>
+
+            <div class="card" style="margin-top: -20px; position: relative; z-index: 10; display: flex; justify-content: space-around; padding: 24px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+                <div style="text-align: center;">
+                    <p style="font-weight: 700; font-size: 1.2rem;">12</p>
+                    <p style="font-size: 0.75rem; color: var(--text-muted)">Sessions</p>
+                </div>
+                <div style="text-align: center;">
+                    <p style="font-weight: 700; font-size: 1.2rem;">4.8</p>
+                    <p style="font-size: 0.75rem; color: var(--text-muted)">Rating</p>
+                </div>
+                <div style="text-align: center;">
+                    <p style="font-weight: 700; font-size: 1.2rem;"><span id="profile-credits-display">10</span></p>
+                    <p style="font-size: 0.75rem; color: var(--text-muted)">Credits</p>
+                </div>
+            </div>
+
+            <h4 style="margin: 32px 0 16px 0;">Wallet & Activity</h4>
+            <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500; margin-bottom: 2px;">Active Balance</p>
+                    <p style="font-size: 1.8rem; font-weight: 800; color: var(--text);"><span id="profile-credits-balance">10</span> <i class="fas fa-coins" style="color: #FBBF24; font-size: 1.2rem; margin-left: 2px;"></i></p>
+                </div>
+                <div style="display: flex; gap: 24px; text-align: right;">
+                    <div>
+                        <p style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; margin-bottom: 2px;">EARNED</p>
+                        <p style="font-size: 1.1rem; font-weight: 700; color: #10B981;">+<span id="profile-credits-earned">12</span></p>
+                    </div>
+                    <div>
+                        <p style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; margin-bottom: 2px;">SPENT</p>
+                        <p style="font-size: 1.1rem; font-weight: 700; color: #EF4444;">-<span id="profile-credits-spent">2</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <h4 style="margin: 32px 0 16px 0;">Badges earned</h4>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <div class="chip" style="background: #FDF2F8; color: #DB2777; border: none;"><i class="fas fa-trophy"></i> Top Teacher</div>
+                <div class="chip" style="background: #FFFBEB; color: #D97706; border: none;"><i class="fas fa-fire"></i> 7-day streak</div>
+                <div class="chip" style="background: #F0FDFA; color: #0D9488; border: none;"><i class="fas fa-bolt"></i> Quick reply</div>
+            </div>
+
+            <h4 style="margin: 32px 0 16px 0;">Skills I teach</h4>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <div class="chip" style="background: var(--primary-bg); color: var(--primary); border: none;">CSS</div>
+                <div class="chip" style="background: var(--primary-bg); color: var(--primary); border: none;">Figma</div>
+                <div class="chip" style="background: var(--primary-bg); color: var(--primary); border: none;">React</div>
+                <div class="chip" style="background: var(--primary-bg); color: var(--primary); border: none;">Canva</div>
+            </div>
+
+            <h4 style="margin: 32px 0 16px 0;">I want to learn</h4>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <div class="chip" style="background: #FFF7ED; color: #EA580C; border: none;">Guitar</div>
+                <div class="chip" style="background: #FFF7ED; color: #EA580C; border: none;">Video editing</div>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 40px;">
+                <p style="flex: 1; text-align: center; color: var(--primary); font-size: 0.85rem; font-weight: 600; cursor: pointer; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-md);">Edit profile</p>
+                <p id="logout-btn" style="flex: 1; text-align: center; color: #EF4444; font-size: 0.85rem; font-weight: 600; cursor: pointer; padding: 12px; border: 1px solid #FCA5A5; border-radius: var(--radius-md);" onclick="stateManager.logout()">Log out</p>
+            </div>
+        </div>
+
+        <!-- 8. Rating & Trust -->
+        <div id="screen-rating" class="screen">
+            <div style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                <span style="font-size: 3rem; margin-bottom: 20px;">🎉</span>
+                <h3 style="margin-bottom: 8px;">Session complete!</h3>
+                <p class="subtitle-muted" style="margin-bottom: 30px;">Figma Prototyping with Riya</p>
+
+                <div class="card" style="width: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); color: white; border: none; padding: 30px;">
+                    <h2 style="font-size: 2.5rem;">+1 Credit</h2>
+                    <p style="font-weight: 600; opacity: 0.9;">Earned for successfully completing a session!</p>
+                </div>
+
+                <p style="font-weight: 700; margin-top: 40px;">Rate Riya's session</p>
+                <div style="display: flex; gap: 8px; font-size: 1.8rem; color: #FBBF24; margin: 15px 0;">
+                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i>
+                </div>
+
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">What went well?</p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
+                    <div class="chip" style="font-size: 0.75rem;">Clear explanation</div>
+                    <div class="chip" style="font-size: 0.75rem;">Patient</div>
+                    <div class="chip active" style="font-size: 0.75rem;">Well prepared</div>
+                    <div class="chip" style="font-size: 0.75rem;">Friendly</div>
+                </div>
+
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin: 30px 0 10px 0;">Add a short written review... (optional)</p>
+                <div style="width: 100%; background: #F0FDFA; color: #0D9488; padding: 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; margin-bottom: 24px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="fas fa-lock" style="font-size: 0.7rem;"></i> Reviews are verified — only session participants can rate
+                </div>
+
+                <button class="btn-primary" onclick="stateManager.completeSession()">Submit & claim Credit</button>
+            </div>
+        </div>
+
+        <!-- Persistent Bottom Navigation -->
+        <nav id="app-nav" class="bottom-nav">
+            <div class="nav-item active" onclick="stateManager.show('home')">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" onclick="stateManager.show('explore')">
+                <i class="fas fa-search"></i>
+                <span>Explore</span>
+            </div>
+            <div class="nav-item" onclick="stateManager.show('bookings')">
+                <i class="fas fa-calendar-check"></i>
+                <span>Bookings</span>
+            </div>
+            <div class="nav-item" onclick="stateManager.show('profile')">
+                <i class="fas fa-user-circle"></i>
+                <span>Profile</span>
+            </div>
+        </nav>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
